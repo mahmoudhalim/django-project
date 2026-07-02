@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Check Your Email{% endblock %}
+
+{% block content %}
+<div class="text-center py-20">
+  <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: #0d9488;">
+    <span class="text-white text-2xl">&#9993;</span>
+  </div>
+  <h1 class="text-3xl font-bold text-gray-900 mb-2">Check your email</h1>
+  <p class="text-gray-400 mb-2">We sent an activation link to your email.</p>
+  <p class="text-xs text-gray-300 mb-6">Didn't receive it? Check your spam folder or try again.</p>
+  <a href="{% url 'accounts:login' %}" class="btn rounded-full text-white font-semibold px-8" style="background-color: #0d9488; border: none;">Go to Sign In</a>
+</div>
+{% endblock %}
