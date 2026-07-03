@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+  <div class="lg:col-span-2">
+    {% if project.cover_image %}
+      <div class="rounded-xl overflow-hidden mb-6 border border-gray-100">
+        <img src="{{ project.cover_image.url }}" alt="{{ project.title }}" class="w-full aspect-video object-cover">
+      </div>
+    {% endif %}
+
+    <h1 class="text-3xl font-bold text-gray-900 leading-tight mb-2">{{ project.title }}</h1>
+    <p class="text-gray-400 text-sm mb-6">
+      by {{ project.owner.get_full_name|default:project.owner.email }}
+      {% if user == project.owner %}
+        <span class="mx-2">&#183;</span>
+        <a href="{% url 'projects:project_update' project.pk %}" class="text-gray-500 hover:underline">Edit</a>
+        <span class="mx-1">&#183;</span>
+        <a href="{% url 'projects:project_delete' project.pk %}" class="text-red-500 hover:underline">Delete</a>
+      {% endif %}
+    </p>
+
+    <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6">
+      <h2 class="font-bold text-gray-900 mb-3">About this campaign</h2>
+      <p class="text-gray-600 leading-relaxed whitespace-pre-line">{{ project.details }}</p>
+    </div>
+
+    <div class="bg-white border border-gray-200 rounded-xl p-6">
+      <h2 class="font-bold text-gray-900 mb-4">Donation History</h2>
+      {% if donations %}
+        <div class="space-y-4">
+          {% for donation in donations %}
+            <div class="flex items-center justify-between py-2 border-b border-gray-50 last:border-0">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-500">
+                  {{ donation.donor.email|first|upper }}
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-900">{{ donation.donor.first_name|default:donation.donor.email }}</p>
+                  <p class="text-xs text-gray-400">{{ donation.created_at|date:"M d, Y" }}</p>
+                </div>
+              </div>
+              <span class="font-semibold text-gray-900">${{ donation.amount|floatformat:2 }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-gray-400 text-sm">No donations yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="bg-white border border-gray-200 rounded-xl p-6 sticky top-24 space-y-5">
+      <div>
+        <div class="w-full bg-gray-100 rounded-full h-3 mb-1">
+          <div class="h-3 rounded-full" style="width: {{ project.progress_percent }}%; background-color: #0d9488;"></div>
+        </div>
+        <div class="flex justify-between text-sm mt-1">
+          <span class="font-bold text-gray-900">${{ project.total_raised|floatformat:0 }}</span>
+          <span class="text-gray-400">raised of ${{ project.total_target|floatformat:0 }}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-6 text-sm">
+        <div>
+          <p class="font-bold text-gray-900 text-lg">{{ project.backer_count }}</p>
+          <p class="text-gray-400">backers</p>
+        </div>
+        {% if project.is_active %}
+          <div>
+            <p class="font-bold text-gray-900 text-lg">{{ project.end_time|timeuntil }}</p>
+            <p class="text-gray-400">days left</p>
+          </div>
+        {% else %}
+          <div>
+            <p class="font-bold text-red-500 text-lg">Ended</p>
+            <p class="text-gray-400">campaign finished</p>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if user.is_authenticated %}
+        {% if project.is_active %}
+          <form method="post" action="{% url 'donations:donate' project.pk %}">
+            {% csrf_token %}
+            <div class="form-control mb-3">
+              <input type="number" name="amount" min="1" step="0.01" required class="input input-bordered w-full rounded-lg text-center text-lg" placeholder="Enter amount ($)">
+            </div>
+            <button type="submit" class="btn rounded-full w-full text-white font-semibold py-3 text-base" style="background-color: #0d9488; border: none;">Donate now</button>
+          </form>
+        {% else %}
+          <div class="bg-red-50 text-red-600 text-center text-sm py-3 rounded-lg font-medium">This campaign has ended</div>
+        {% endif %}
+      {% else %}
+        {% if project.is_active %}
+          <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn rounded-full w-full text-white font-semibold py-3 text-base" style="background-color: #0d9488; border: none;">Donate now</a>
+          <p class="text-xs text-gray-400 text-center">You'll be asked to sign in first.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

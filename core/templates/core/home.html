@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="text-center py-16 md:py-24">
+  <h1 class="text-5xl md:text-6xl font-bold tracking-tight text-gray-900 max-w-3xl mx-auto leading-tight">
+    Fund the things that <span style="color: #0d9488;">matter</span> to you
+  </h1>
+  <p class="text-lg text-gray-500 mt-4 max-w-xl mx-auto">
+    Join a community of people raising money for everything that matters — from personal causes to creative projects.
+  </p>
+  <div class="flex gap-4 justify-center mt-8">
+    <a href="{% url 'projects:project_list' %}" class="btn rounded-full text-white font-semibold px-8 py-3 text-lg" style="background-color: #0d9488; border: none;">Explore Campaigns</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'projects:project_create' %}" class="btn rounded-full font-semibold px-8 py-3 text-lg" style="border: 2px solid #0d9488; color: #0d9488;">Start a Fundraiser</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-3 gap-8 max-w-2xl mx-auto mb-16">
+  <div class="text-center">
+    <p class="text-3xl font-bold text-gray-900">${{ total_raised|floatformat:0 }}+</p>
+    <p class="text-sm text-gray-400 mt-1">raised by our community</p>
+  </div>
+  <div class="text-center">
+    <p class="text-3xl font-bold text-gray-900">{{ active_campaigns }}+</p>
+    <p class="text-sm text-gray-400 mt-1">active campaigns</p>
+  </div>
+  <div class="text-center">
+    <p class="text-3xl font-bold text-gray-900">{{ total_backers }}+</p>
+    <p class="text-sm text-gray-400 mt-1">generous backers</p>
+  </div>
+</div>
+
+<div class="border-t border-gray-100 pt-12">
+  <h2 class="text-2xl font-bold text-gray-900 mb-6">Trending campaigns</h2>
+  {% include 'projects/_project_grid.html' with projects=featured %}
+</div>
+{% endblock %}

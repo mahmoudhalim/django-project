@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FundRaise - {% block title %}Crowdfunding{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-white">
+  <nav class="navbar bg-white border-b border-gray-100 sticky top-0 z-50">
+    <div class="navbar-start">
+      <a href="{% url 'home' %}" class="btn btn-ghost text-xl font-bold tracking-tight px-2" style="color: #0d9488;">FundRaise</a>
+    </div>
+    <div class="navbar-end gap-1">
+      <a href="{% url 'projects:project_list' %}" class="btn btn-ghost btn-sm text-gray-600 font-medium">Browse</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'projects:project_create' %}" class="btn btn-sm rounded-full text-white font-semibold px-5" style="background-color: #0d9488; border: none;">Start a Project</a>
+        <div class="dropdown dropdown-end">
+          <div tabindex="0" role="button" class="btn btn-ghost btn-sm text-gray-600 font-medium">{{ user.first_name|default:user.email }}</div>
+          <ul tabindex="0" class="dropdown-content menu bg-white border border-gray-100 rounded-xl shadow-lg mt-2 p-2 w-48">
+            <li><a href="{% url 'accounts:logout' %}" class="text-gray-600">Sign out</a></li>
+          </ul>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm text-gray-600 font-medium">Sign In</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-sm rounded-full text-white font-semibold px-5" style="background-color: #0d9488; border: none;">Join Us</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% if messages %}
+  <div class="max-w-5xl mx-auto px-4 mt-4">
+    {% for message in messages %}
+      <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %} rounded-xl shadow-sm mb-2 text-sm">
+        <span>{{ message }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
