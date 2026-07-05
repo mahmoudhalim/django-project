@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: crowdfunding
+      POSTGRES_USER: crowdfunding
+      POSTGRES_PASSWORD: crowdfunding
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crowdfunding"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: crowdfunding
+      DB_USER: crowdfunding
+      DB_PASSWORD: crowdfunding
+      DB_HOST: db
+      DB_PORT: "5432"
+      SECRET_KEY: django-insecure-docker-secret-key-change-in-prod
+      DEBUG: "True"
+      EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
