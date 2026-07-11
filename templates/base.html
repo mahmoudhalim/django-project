@@ -19,7 +19,12 @@
         <div class="dropdown dropdown-end">
           <div tabindex="0" role="button" class="btn btn-ghost btn-sm text-gray-600 font-medium">{{ user.first_name|default:user.email }}</div>
           <ul tabindex="0" class="dropdown-content menu bg-white border border-gray-100 rounded-xl shadow-lg mt-2 p-2 w-48">
-            <li><a href="{% url 'accounts:logout' %}" class="text-gray-600">Sign out</a></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="text-gray-600 w-full text-left">Sign out</button>
+              </form>
+            </li>
           </ul>
         </div>
       {% else %}

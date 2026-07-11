@@ -37,13 +37,13 @@
 {% if page_obj.paginator.num_pages > 1 %}
   <div class="flex justify-center mt-12 gap-2">
     {% if page_obj.has_previous %}
-      <a href="?page=1" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&laquo;</a>
-      <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&lsaquo;</a>
+      <a href="?page=1{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&laquo;</a>
+      <a href="?page={{ page_obj.previous_page_number }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&lsaquo;</a>
     {% endif %}
     <span class="btn btn-sm rounded-full text-white font-semibold px-4" style="background-color: #0d9488; border: none;">{{ page_obj.number }}</span>
     {% if page_obj.has_next %}
-      <a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&rsaquo;</a>
-      <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&raquo;</a>
+      <a href="?page={{ page_obj.next_page_number }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&rsaquo;</a>
+      <a href="?page={{ page_obj.paginator.num_pages }}{% if query_params %}&{{ query_params }}{% endif %}" class="btn btn-sm rounded-full text-gray-600 bg-white border border-gray-200">&raquo;</a>
     {% endif %}
   </div>
 {% endif %}

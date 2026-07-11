@@ -14,19 +14,23 @@ class ProjectListView(ListView):
 
     def get_queryset(self):
         qs = Project.objects.all().order_by('-created_at')
-        form = ProjectSearchForm(self.request.GET)
-        if form.is_valid():
-            start_date = form.cleaned_data.get('start_date')
-            end_date = form.cleaned_data.get('end_date')
+        self.search_form = ProjectSearchForm(self.request.GET)
+        if self.search_form.is_valid():
+            start_date = self.search_form.cleaned_data.get('start_date')
+            end_date = self.search_form.cleaned_data.get('end_date')
             if start_date:
                 qs = qs.filter(created_at__date__gte=start_date)
             if end_date:
-                qs = qs.filter(end_time__date__lte=end_date)
+                qs = qs.filter(created_at__date__lte=end_date)
         return qs
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['search_form'] = ProjectSearchForm(self.request.GET)
+        context['search_form'] = self.search_form
+        qd = self.request.GET.copy()
+        if 'page' in qd:
+            del qd['page']
+        context['query_params'] = qd.urlencode()
         return context
 
 
